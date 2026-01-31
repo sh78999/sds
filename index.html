@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Abdul Wali Hayati - Prescription</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- GENEL AYARLAR --- */
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            background-color: #eee;
+            margin: 0;
+            padding: 20px;
+            color: #000;
+        }
+
+        /* A4 KAĞIT KUTUSU */
+        .container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 0;
+            position: relative;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* GÜNCELLENMİŞ BENZERSİZ ID (SERIAL NO) - SAĞ ÜST KÖŞE */
+        #serialNumberDisplay {
+            position: absolute;
+            top: 25px; /* Biraz daha aşağı alındı */
+            right: 30px; /* Sol yerine sağa alındı */
+            left: auto; /* Sol konumlandırmayı iptal et */
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+            direction: ltr;
+            border: 1px solid #ccc;
+            padding: 4px 10px;
+            background: #f9f9f9;
+            z-index: 10;
+        }
+
+        /* ================= HEADER ================= */
+        .header-section {
+            padding: 20px 40px 10px 40px;
+            border-bottom: 2px solid #000;
+            position: relative; /* Gerekirse ek konumlandırma için */
+        }
+
+        .top-dari-title {
+            text-align: center; font-size: 24px; font-weight: bold; color: #000;
+            padding-bottom: 5px; border-bottom: 1px solid #000; margin-bottom: 8px;
+            font-family: 'Tahoma', sans-serif;
+            display: flex; justify-content: center; align-items: baseline; gap: 10px;
+        }
+
+        .hollow-text {
+            font-family: 'Tahoma', sans-serif; font-size: 24px; font-weight: 900;
+            color: white; -webkit-text-stroke: 1px #444; letter-spacing: 1px;
+        }
+
+        .sub-dari-info {
+            text-align: right; font-size: 14px; font-weight: bold; color: #333; margin-bottom: 15px; padding-top: 5px; 
+        }
+        .bullet-point {
+            display: inline-block; width: 6px; height: 6px; border: 1px solid #000;
+            border-radius: 50%; margin: 0 6px; vertical-align: middle;
+        }
+
+        .dr-info-row { display: flex; align-items: flex-start; direction: ltr; }
+        .big-dr { font-size: 90px; font-family: Arial, sans-serif; font-weight: bold; color: #444; line-height: 0.8; margin-right: 15px; }
+        .eng-details { display: flex; flex-direction: column; justify-content: center; padding-top: 5px; text-align: left; }
+        .eng-name { font-size: 18px; font-weight: bold; color: #000; font-family: 'Times New Roman', serif; margin-bottom: 3px; }
+        .eng-title { font-size: 15px; color: #333; font-family: 'Times New Roman', serif; line-height: 1.3; }
+
+        /* ================= ORTA KISIM ================= */
+        .middle-body { display: flex; flex-grow: 1; position: relative; }
+
+        /* SAĞ TARAFTA RX VE İLAÇLAR */
+        .right-column-rx { flex-grow: 1; padding: 20px 30px; display: flex; flex-direction: column; }
+
+        .patient-info-row {
+            display: flex; justify-content: space-between; margin-bottom: 15px;
+            border-bottom: 1px dotted #ccc; padding-bottom: 10px;
+        }
+        .p-group { display: flex; align-items: center; gap: 5px; }
+        .p-label { font-weight: bold; font-size: 14px; color: #003B73; }
+        .p-input {
+            border: none; border-bottom: 1px dotted #000; outline: none;
+            font-weight: bold; font-size: 16px; padding: 2px 5px; font-family: inherit;
+        }
+
+        /* SOL TARAFTA CLINICAL RECORD */
+        .left-column-clinical {
+            width: 130px; border-right: 1px solid #000; padding: 30px 10px;
+            text-align: left; direction: ltr; font-family: Arial, sans-serif; color: #444;
+        }
+
+        .cr-title { font-weight: bold; font-size: 16px; color: #000; margin-bottom: 30px; line-height: 1.2; }
+        .cr-item { margin-bottom: 30px; font-weight: bold; font-size: 14px; display: flex; align-items: center; }
+        .cr-input { border: none; border-bottom: 1px dotted #999; width: 70px; margin-left: 5px; font-weight: bold; font-size: 14px; outline: none; }
+        
+        .diagnosis-container { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; width: 100%; }
+        #diagnosisArea {
+            width: 100%; border: none; border-bottom: 1px dotted #ccc; outline: none;
+            font-family: 'Segoe UI', Tahoma, sans-serif; font-weight: bold; font-size: 14px;
+            color: #000; resize: none; overflow: hidden; min-height: 30px; margin-top: 5px;
+            line-height: 1.4; background: transparent;
+        }
+
+        /* Rx Sembolü ve Tablo */
+        .rx-symbol {
+            font-family: 'Times New Roman', serif; font-size: 40px; font-style: italic;
+            font-weight: bold; color: #888; margin-bottom: 10px; text-align: left; direction: ltr;
+        }
+        #prescriptionTable { width: 100%; border-collapse: collapse; }
+        th { border-bottom: 2px solid #000; padding: 8px; text-align: right; font-size: 14px; background: #f5f5f5; }
+        td { border-bottom: 1px solid #ddd; padding: 10px 8px; vertical-align: top; }
+
+        /* El Yazısı Fontu */
+        .doctor-handwriting {
+            font-family: 'Reenie Beanie', 'Segoe Print', cursive; font-size: 24px; color: #000066; letter-spacing: 1px; font-weight: 500; line-height: 1.2;
+        }
+
+        /* ================= FOOTER ================= */
+        .footer-section {
+            padding: 15px 40px 30px 40px; border-top: 2px solid #000;
+            text-align: right; font-size: 12px; font-weight: bold; line-height: 1.8;
+        }
+
+        /* İLAÇ GİRİŞ (NO-PRINT) */
+        .input-panel {
+            background: #e8f4f8; padding: 15px; border: 1px dashed #003B73;
+            border-radius: 6px; margin-bottom: 20px;
+        }
+        .add-btn {
+            background: #003B73; color: white; border: none; width: 100%; height: 100%;
+            cursor: pointer; font-weight: bold; font-size: 24px; border-radius: 4px;
+        }
+        .autocomplete-wrapper { position: relative; }
+        .autocomplete-items {
+            position: absolute; border: 1px solid #888; z-index: 99; top: 100%; left: 0; right: 0;
+            background: white; max-height: 200px; overflow-y: auto;
+        }
+        .autocomplete-items div { padding: 10px; cursor: pointer; border-bottom: 1px solid #eee; direction: ltr; text-align: left; }
+        .autocomplete-items div:hover { background: #d1e7dd; }
+
+        /* BUTONLAR */
+        .btn-area { text-align: center; margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;}
+        .btn { padding: 12px 25px; border: none; cursor: pointer; color: white; border-radius: 4px; font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 8px;}
+        .btn-print { background: #27ae60; }
+        .btn-share { background: #25D366; }
+        .btn-new { background: #7f8c8d; }
+        .del-btn { background: #c0392b; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor:pointer;}
+
+        /* ================= PRINT AYARLARI ================= */
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { background: white; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .container { width: 100%; max-width: 100%; box-shadow: none; margin: 0; padding: 0; min-height: 297mm; height: 297mm; }
+            .no-print, .input-panel, .btn-area { display: none !important; }
+            .cr-input, .p-input { border: none; border-bottom: 1px solid #000; }
+            #diagnosisArea { border: none; }
+        }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div class="container" id="prescriptionContent">
+
+   <div id="serialNumberDisplay">No: 1000</div><br><br>
+
+    <div class="header-section">
+        <div class="top-dari-title">
+            <span>رنځورپوه دوکتور عبدالولی حیاتی</span> 
+            <span class="hollow-text">پروفیسور امراض داخله</span>
+        </div>
+        <div class="sub-dari-info">
+            استاد امراض داخله شفاخانه جمهوریت <span class="bullet-point"></span> متخصص اندوسکوپی جهاز هضمی
+        </div>
+        <div class="dr-info-row">
+            <div class="big-dr">Dr.</div>
+            <div class="eng-details">
+                <div class="eng-name">Abdul Wali Hayati MD. PGD.</div>
+                <div class="eng-title">
+                    Clinical Professor of Internal Diseases in Jamhuryyat <br>
+                    Hospital & G.I. Endoscopy Specialist
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="middle-body">
+        
+        <div class="right-column-rx">
+            
+            <div class="patient-info-row">
+                <div class="p-group" style="flex: 2;">
+                    <span class="p-label">Name:</span>
+                    <input type="text" id="patientName" class="p-input doctor-handwriting" style="width: 100%;" placeholder="نام مریض">
+                </div>
+                <div class="p-group" style="flex: 1;">
+                    <span class="p-label">Age:</span>
+                    <input type="text" id="patientAge" class="p-input doctor-handwriting" style="width: 60px;">
+                </div>
+                <div class="p-group" style="flex: 1;">
+                    <span class="p-label">Weight:</span>
+                    <input type="text" id="patientWeight" class="p-input doctor-handwriting" style="width: 60px;">
+                </div>
+            </div>
+
+            <div class="input-panel no-print" data-html2canvas-ignore="true">
+                <div style="font-weight: bold; color:#003B73; margin-bottom: 5px;">افزودن دوا (Add Medicine):</div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="autocomplete-wrapper" style="flex: 4;">
+                        <input type="text" id="drugInput" placeholder="Drug Name..." autocomplete="off" style="width: 95%; direction: ltr; padding: 10px;">
+                        <div id="autocomplete-list" class="autocomplete-items"></div>
+                    </div>
+                    <div style="flex: 2;"><input type="text" id="dosage" placeholder="Dose" style="width: 95%; direction: ltr; padding: 10px;"></div>
+                    <div style="flex: 3;"><input type="text" id="instructions" placeholder="Instr." style="width: 95%; direction: ltr; padding: 10px;"></div>
+                    <div style="width: 50px;"><button class="add-btn" onclick="addMedicine()">+</button></div>
+                </div>
+            </div>
+
+            <div class="rx-symbol">Rx</div>
+
+            <table id="prescriptionTable">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 45%; text-align: left; direction: ltr;">Medicine Name</th>
+                        <th style="width: 20%; text-align: left; direction: ltr;">Dosage</th>
+                        <th style="width: 30%;">Instructions</th>
+                        <th class="no-print" style="width: 5%;" data-html2canvas-ignore="true"></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="left-column-clinical">
+            <div class="cr-title">Clinical<br>Record</div>
+            
+            <div class="cr-item">HR <input type="text" id="v_hr" class="cr-input doctor-handwriting"></div>
+            <div class="cr-item">PR <input type="text" id="v_pr" class="cr-input doctor-handwriting"></div>
+            <div class="cr-item">RR <input type="text" id="v_rr" class="cr-input doctor-handwriting"></div>
+            <div class="cr-item">BP <input type="text" id="v_bp" class="cr-input doctor-handwriting"></div>
+            
+            <div class="diagnosis-container">
+                <div style="font-weight: bold; font-size: 14px;">Diagnosis:</div>
+                <textarea id="diagnosisArea" class="doctor-handwriting" rows="1" oninput="autoResize(this)"></textarea>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-section">
+        نشانی:
+        <br>
+        صبحگاهان : ساعت ۸ تا ۱۰:۳۰ , مکرویان سوم مقابل ریاست اطفائیه و حوزه نهم
+        <br>
+        بعد از ظهر : ده افغانان مقابل شاروالی کابل مارکیت الله گل
+        <br>
+        تیلفون : ۰۷۰۰۲۸۹۷۳۹
+    </div>
+
+</div>
+
+<div class="btn-area no-print">
+    <button class="btn btn-new" onclick="resetForm()">New Patient</button>
+    <button class="btn btn-print" onclick="processAndPrint()"><i class="fas fa-print"></i> Print & Save</button>
+    <button class="btn btn-share" onclick="processAndShare()"><i class="fab fa-whatsapp"></i> Share & Save</button>
+</div>
+
+<script>
+    // --- DATABASE & ID AYARLARI ---
+    const DB_KEY = 'dr_hayati_records';
+    const ID_KEY = 'dr_hayati_current_id';
+
+    // Sayfa açılınca ID'yi göster
+    document.addEventListener("DOMContentLoaded", function() {
+        let currentID = localStorage.getItem(ID_KEY);
+        if (!currentID) {
+            currentID = 1001; // Başlangıç No
+            localStorage.setItem(ID_KEY, currentID);
+        }
+        document.getElementById('serialNumberDisplay').innerText = "Serial No: " + currentID;
+    });
+
+    // Veritabanına Kaydetme
+    function saveToDatabase() {
+        let currentID = parseInt(localStorage.getItem(ID_KEY));
+        let pName = document.getElementById('patientName').value.trim() || "Unknown";
+        
+        // Veri objesi
+        const record = {
+            id: currentID,
+            timestamp: new Date().toLocaleString(),
+            patient: {
+                name: pName,
+                age: document.getElementById('patientAge').value,
+                weight: document.getElementById('patientWeight').value
+            },
+            vitals: {
+                hr: document.getElementById('v_hr').value,
+                pr: document.getElementById('v_pr').value,
+                rr: document.getElementById('v_rr').value,
+                bp: document.getElementById('v_bp').value
+            },
+            diagnosis: document.getElementById('diagnosisArea').value,
+            medicines: []
+        };
+
+        // İlaçları çek
+        document.querySelectorAll('#prescriptionTable tbody tr').forEach(row => {
+            if(row.cells.length > 2) {
+                record.medicines.push({
+                    name: row.cells[1].innerText,
+                    dose: row.cells[2].innerText,
+                    inst: row.cells[3].innerText
+                });
+            }
+        });
+
+        // LocalStorage'a ekle
+        let db = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+        db.push(record);
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+
+        // ID'yi arttır ve güncelle
+        let nextID = currentID + 1;
+        localStorage.setItem(ID_KEY, nextID);
+        
+        return { id: currentID, nextID: nextID };
+    }
+
+    // Formu Sıfırlama
+    function resetForm() {
+        let nextID = localStorage.getItem(ID_KEY);
+        document.getElementById('serialNumberDisplay').innerText = "Serial No: " + nextID;
+        
+        // Tüm inputları temizle
+        document.querySelectorAll('input').forEach(i => i.value = '');
+        document.getElementById('diagnosisArea').value = '';
+        document.getElementById('diagnosisArea').style.height = 'auto';
+        document.querySelector('#prescriptionTable tbody').innerHTML = '';
+        rowCount = 1;
+    }
+
+    // YAZDIRMA (KAYDET + YAZDIR + SIFIRLA)
+    function processAndPrint() {
+        // Önce sayfa başlığını değiştir (Dosya adı için)
+        let pName = document.getElementById('patientName').value.trim() || "Prescription";
+        let dateStr = new Date().toISOString().slice(0,10);
+        let originalTitle = document.title;
+        document.title = pName + "_" + dateStr; // Dosya adı bu olacak
+
+        saveToDatabase(); // Kaydet
+        window.print();   // Yazdır
+
+        // Eski başlığı geri getir ve temizle
+        setTimeout(() => {
+            document.title = originalTitle;
+            resetForm();
+        }, 1000);
+    }
+
+    // PAYLAŞMA (KAYDET + PDF + PAYLAŞ + SIFIRLA)
+    function processAndShare() {
+        saveToDatabase(); // Kaydet
+
+        let pName = document.getElementById('patientName').value.trim() || "Prescription";
+        let dateStr = new Date().toISOString().slice(0,10);
+        let fileName = `${pName}_${dateStr}.pdf`;
+
+        const element = document.getElementById('prescriptionContent');
+        const opt = { 
+            margin: 0, 
+            filename: fileName, 
+            image: { type: 'jpeg', quality: 0.98 }, 
+            html2canvas: { scale: 2, scrollY: 0 }, 
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+        };
+
+        html2pdf().set(opt).from(element).outputPdf('blob').then(function(pdfBlob) {
+            const file = new File([pdfBlob], fileName, { type: "application/pdf" });
+            if (navigator.share && navigator.canShare({ files: [file] })) {
+                navigator.share({ 
+                    files: [file], 
+                    title: 'Prescription', 
+                    text: `Prescription for ${pName}` 
+                }).then(() => {
+                    resetForm(); // Başarılıysa sıfırla
+                }).catch((err) => console.log(err));
+            } else {
+                // PC ise indir
+                const link = document.createElement('a'); 
+                link.href = window.URL.createObjectURL(pdfBlob); 
+                link.download = fileName; 
+                link.click();
+                resetForm();
+            }
+        });
+    }
+
+    // --- Diagnosis Alanı ---
+    function autoResize(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    // --- İLAÇ VERİTABANI ---
+    const drugs = [
+    // --- ANALGESICS & NSAIDs (Ağrı Kesiciler ve Romatizma) ---
+    "Acetaminophen 500mg (Panadol)", "Acetaminophen 1g (Panadol)", "Acetaminophen 500mg (Adol)",
+    "Acetaminophen 120mg/5ml Syrup (Calpol)", "Acetaminophen 250mg/5ml Syrup", "Acetaminophen + Caffeine (Panadol Extra)",
+    "Acetaminophen + Caffeine + Aspirin (Excedrin)", "Acetaminophen + Codeine (Panadol Fort)", "Paracetamol 500mg (Tylol)",
+    "Ibuprofen 200mg (Advil)", "Ibuprofen 400mg (Brufen)", "Ibuprofen 600mg (Arfen)", "Ibuprofen 100mg/5ml (Dolven)",
+    "Naproxen 250mg (Naprosyn)", "Naproxen 500mg (Anaprox)", "Naproxen Sodium 550mg (Apranax)",
+    "Diclofenac Sodium 50mg (Voltarol)", "Diclofenac Potassium 50mg (Cataflam)", "Diclofenac 100mg SR (Voren)",
+    "Diclofenac Gel (Voltarol)", "Etodolac 400mg (Etol)", "Etoricoxib 60mg (Arcoxia)", "Etoricoxib 90mg (Arcoxia)",
+    "Meloxicam 15mg (Mobic)", "Celecoxib 200mg (Celebrex)", "Nimesulide 100mg (Nimes)", "Piroxicam 20mg (Feldene)",
+    "Tramadol 50mg (Ultram)", "Tramadol 100mg (Tramal)", "Tramadol + Paracetamol (Zaldiar)",
+
+    // --- ANTIBIOTICS (Antibiyotikler) ---
+    "Amoxicillin 500mg (Amoxil)", "Amoxicillin 1g (Amoxil)", "Amoxicillin + Clavulanate 625mg (Augmentin)",
+    "Amoxicillin + Clavulanate 1g (Augmentin)", "Amoxicillin + Clavulanate 1g (Klavox)", "Amoxicillin + Clavulanate (Curam)",
+    "Azithromycin 250mg (Zithromax)", "Azithromycin 500mg (Zithromax)", "Azithromycin 500mg (Azomax)",
+    "Clarithromycin 500mg (Klacid)", "Clarithromycin XL 500mg (Biaxin)", "Erythromycin 500mg (Erythrocin)",
+    "Ciprofloxacin 500mg (Cipro)", "Ciprofloxacin 750mg (Novidat)", "Levofloxacin 500mg (Tavanic)",
+    "Levofloxacin 750mg (Levoxin)", "Moxifloxacin 400mg (Avelox)", "Ofloxacin 200mg (Tarivid)",
+    "Cefixime 400mg (Cefspan)", "Cefixime 400mg (Cefiget)", "Cefuroxime 500mg (Zinnat)", "Cefaclor 500mg (Ceclor)",
+    "Ceftriaxone 1g Inj (Rocephin)", "Ceftriaxone 2g Inj", "Cefotaxime 1g Inj (Claforan)", "Cefazoline 1g Inj (Iecef)",
+    "Meropenem 1g Inj (Meronem)", "Imipenem 500mg (Tienam)", "Vancomycin 500mg Inj (Vancocin)",
+    "Metronidazole 400mg (Flagyl)", "Metronidazole 500mg Infusion", "Doxycycline 100mg (Vibramycin)",
+    "Tetracycline 250mg", "Nitrofurantoin 100mg (Piyeloseptyl)", "Clindamycin 300mg (Cleocin)",
+    "Linezolid 600mg (Zyvox)", "Piperacillin + Tazobactam 4.5g (Tazocin)",
+
+    // --- GASTROINTESTINAL (Mide, Bağırsak ve Karaciğer) ---
+    "Omeprazole 20mg (Losec)", "Omeprazole 40mg (Risek)", "Esomeprazole 40mg (Nexium)", "Esomeprazole 20mg (Esom)",
+    "Pantoprazole 40mg (Controloc)", "Pantoprazole 40mg (Pantocid)", "Lansoprazole 30mg (Prevacid)",
+    "Rabeprazole 20mg (Pariet)", "Dexlansoprazole 60mg (Dexilant)", "Famotidine 40mg (Famopsin)",
+    "Ranitidine 150mg (Zantac)", "Domperidone 10mg (Motilium)", "Metoclopramide 10mg (Maxolon)",
+    "Ondansetron 8mg (Zofran)", "Hyoscine Butylbromide (Buscopan)", "Hyoscine Injection",
+    "Gaviscon Liquid (Sachet)", "Maalox Plus Suspension", "Magnesium Hydroxide (Milk of Magnesia)",
+    "Lactulose Syrup (Duphalac)", "Bisacodyl 5mg (Dulcolax)", "Loperamide 2mg (Imodium)",
+    "Simethicone (Metsil)", "Sennoside (Senokot)", "Ursodeoxycholic Acid 250mg (Ursofalk)",
+
+    // --- CARDIOVASCULAR (Kalp ve Damar Sistemi) ---
+    "Amlodipine 5mg (Norvasc)", "Amlodipine 10mg (Amcard)", "Lisinopril 10mg (Zestril)", "Lisinopril 20mg",
+    "Enalapril 10mg (Renitec)", "Captopril 25mg (Capoten)", "Ramipril 5mg (Delix)",
+    "Losartan 50mg (Cozaar)", "Losartan 100mg (Angizaar)", "Losartan + HCTZ (Hyzaar)",
+    "Valsartan 80mg (Diovan)", "Valsartan 160mg (Diovan)", "Valsartan + Amlo (Exforge)",
+    "Telmisartan 40mg (Micardis)", "Telmisartan 80mg (Micardis)", "Candesartan 16mg (Atacand)",
+    "Atorvastatin 10mg (Lipitor)", "Atorvastatin 20mg (Lipiget)", "Atorvastatin 40mg (Lipitor)",
+    "Rosuvastatin 10mg (Crestor)", "Rosuvastatin 20mg (Rovista)", "Simvastatin 20mg (Zocor)",
+    "Bisoprolol 5mg (Concor)", "Carvedilol 6.25mg (Dilatrend)", "Metoprolol 50mg (Beloc)",
+    "Atenolol 50mg (Tenormin)", "Nebivolol 5mg (Vasoxen)", "Propranolol 40mg (Dideral)",
+    "Furosemide 40mg (Lasix)", "Spironolactone 25mg (Aldactone)", "Hydrochlorothiazide 25mg",
+    "Clopidogrel 75mg (Plavix)", "Aspirin 81mg (Loprin)", "Aspirin 100mg (Ecopirin)",
+    "Warfarin 5mg (Coumadin)", "Rivaroxaban 20mg (Xarelto)", "Apixaban 5mg (Eliquis)",
+    "Digoxin 0.25mg (Lanoxin)", "Isosorbide Mononitrate 20mg (Monoket)",
+
+    // --- DIABETES & HORMONES (Şeker ve Hormonlar) ---
+    "Metformin 500mg (Glucophage)", "Metformin 1000mg (Glucophage XR)", "Gliclazide 60mg (Diamicron MR)",
+    "Glimepiride 2mg (Amaryl)", "Glimepiride 4mg (Amaryl)", "Sitagliptin 100mg (Januvia)",
+    "Sitagliptin + Metformin (Janumet)", "Vildagliptin 50mg (Galvus)", "Vildagliptin + Metformin (Galvus Met)",
+    "Pioglitazone 30mg (Actos)", "Empagliflozin 10mg (Jardiance)", "Dapagliflozin 10mg (Forxiga)",
+    "Insulin Glargine (Lantus)", "Insulin 70/30 (Mixtard)", "Insulin Aspart (NovoRapid)",
+    "Levothyroxine 50mcg (Euthyrox)", "Levothyroxine 100mcg (Thyroxin)", "Carbimazole 5mg",
+    "Prednisolone 5mg (Delta-Cortef)", "Dexamethasone 0.5mg (Decadron)", "Methylprednisolone 16mg (Metrol)",
+
+    // --- PSYCHIATRY & NEUROLOGY (Psikiyatri ve Sinir Sistemi) ---
+    "Sertraline 50mg (Zoloft)", "Sertraline 100mg (Lustral)", "Escitalopram 10mg (Cipralex)",
+    "Fluoxetine 20mg (Prozac)", "Paroxetine 20mg (Paxil)", "Amitriptyline 25mg (Tryptanol)",
+    "Duloxetine 30mg (Cymbalta)", "Venlafaxine 75mg (Effexor XR)", "Mirtazapine 15mg (Remeron)",
+    "Alprazolam 0.5mg (Xanax)", "Diazepam 5mg (Valium)", "Lorazepam 1mg (Ativan)",
+    "Clonazepam 2mg (Rivotril)", "Bromazepam 3mg (Lexotanil)", "Quetiapine 25mg (Seroquel)",
+    "Olanzapine 5mg (Zyprexa)", "Risperidone 2mg (Risperdal)", "Gabapentin 300mg (Neurontin)",
+    "Pregabalin 75mg (Lyrica)", "Pregabalin 150mg (Lyrica)", "Carbamazepine 200mg (Tegretol)",
+    "Valproic Acid 500mg (Epival CR)", "Levetiracetam 500mg (Keppra)", "Phenytoin 100mg (Epanutin)",
+    "Donepezil 5mg (Aricept)", "Memantine 10mg (Ebixa)",
+
+    // --- RESPIRATORY & ALLERGY (Solunum ve Alerji) ---
+    "Salbutamol Inhaler (Ventolin)", "Salmeterol + Fluticasone (Seretide)", "Budesonide (Pulmicort)",
+    "Formoterol + Budesonide (Symbicort)", "Montelukast 10mg (Singulair)", "Tiotropium (Spiriva)",
+    "Cetirizine 10mg (Zyrtec)", "Loratadine 10mg (Clarityne)", "Fexofenadine 180mg (Telfast)",
+    "Levocetirizine 5mg (Xyzal)", "Desloratadine 5mg (Aerius)", "Chlorpheniramine 4mg (Piriton)",
+    "Xylometazoline Spray (Otrivin)", "Oxymetazoline Spray (Iliadin)",
+
+    // --- VITAMINS & SPECIALS (Vitaminler ve Diğer) ---
+    "Vitamin B-Complex (Neurobion)", "Vitamin B12 1000mcg Inj", "Vitamin C 500mg",
+    "Vitamin D3 200,000IU Amp", "Vitamin D3 1000IU", "Folic Acid 5mg",
+    "Ferrous Sulfate (Fefol)", "Calcium Carbonate (Cac-1000)", "Zinc Sulfate 20mg",
+    "Sildenafil 100mg (Viagra)", "Tadalafil 20mg (Cialis)", "Tamsulosin 0.4mg (Omnic)",
+    "Finasteride 5mg (Proscar)", "Alendronate 70mg (Fosamax)", "Multivitamin (Centrum)"
+];
+
+    // --- AUTOCOMPLETE ---
+    const input = document.getElementById("drugInput");
+    input.addEventListener("input", function() {
+        let val = this.value;
+        closeLists();
+        if(!val) return;
+        let div = document.createElement("DIV");
+        div.setAttribute("class", "autocomplete-items");
+        this.parentNode.appendChild(div);
+        let count = 0;
+        for(let i=0; i<drugs.length; i++){
+            if(drugs[i].toUpperCase().includes(val.toUpperCase())){
+                let item = document.createElement("DIV");
+                const regex = new RegExp(`(${val})`, "gi");
+                let highlighted = drugs[i].replace(regex, "<strong>$1</strong>");
+                item.innerHTML = highlighted;
+                item.innerHTML += "<input type='hidden' value='" + drugs[i] + "'>";
+                item.addEventListener("click", function(){
+                    input.value = this.getElementsByTagName("input")[0].value;
+                    closeLists();
+                    document.getElementById('dosage').focus();
+                });
+                div.appendChild(item);
+                count++;
+                if(count>20) break;
+            }
+        }
+    });
+    function closeLists(e){
+        let x = document.getElementsByClassName("autocomplete-items");
+        for(let i=0; i<x.length; i++){
+            if(e && e != x[i] && e != input) x[i].parentNode.removeChild(x[i]);
+            else if(!e) x[i].parentNode.removeChild(x[i]);
+        }
+    }
+    document.addEventListener("click", function(e){ closeLists(e.target); });
+
+    // --- EKLEME ---
+    document.getElementById("drugInput").addEventListener("keypress", function(e){ if(e.key==="Enter") document.getElementById("dosage").focus(); });
+    document.getElementById("dosage").addEventListener("keypress", function(e){ if(e.key==="Enter") document.getElementById("instructions").focus(); });
+    document.getElementById("instructions").addEventListener("keypress", function(e){ if(e.key==="Enter") addMedicine(); });
+
+    let rowCount = 1;
+    function addMedicine(){
+        let name = document.getElementById("drugInput").value;
+        let dose = document.getElementById("dosage").value;
+        let inst = document.getElementById("instructions").value;
+        if(name === "") { document.getElementById("drugInput").focus(); return; }
+
+        let table = document.getElementById("prescriptionTable").getElementsByTagName('tbody')[0];
+        let row = table.insertRow();
+        
+        row.innerHTML = `
+            <td style="color:#777; font-size:14px;">${rowCount++}</td>
+            <td class="med-name doctor-handwriting">${name}</td>
+            <td class="med-dose doctor-handwriting">${dose}</td>
+            <td class="doctor-handwriting">${inst}</td>
+            <td class="no-print" data-html2canvas-ignore="true"><button class="del-btn" onclick="this.parentNode.parentNode.remove()">X</button></td>
+        `;
+        document.getElementById("drugInput").value = "";
+        document.getElementById("dosage").value = "";
+        document.getElementById("instructions").value = "";
+        document.getElementById("drugInput").focus();
+    }
+</script>
+
+</body>
+</html>
